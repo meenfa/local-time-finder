@@ -268,15 +268,8 @@
             .replace(/\s+/g, " ")
             .trim();
 
-        for (const c of Object.keys(cityData).sort((a, b) => b.length - a.length)) {
-            if (n.includes(c)) {
-                return {
-                    zone: cityData[c],
-                    name: raw
-                };
-            }
-        }
-
+        // Prefer an explicit US state in an address before matching city names.
+        // This keeps places like Berlin, CT from matching Berlin, Germany.
         const m = raw.toUpperCase().match(
             /(?:,|\s)\s*([A-Z]{2})(?:\s+\d{5}(?:-\d{4})?)?\s*(?:,|$)/
         );
@@ -295,6 +288,15 @@
                     zone: states[stateNames[s]],
                     name: raw,
                     approx: true
+                };
+            }
+        }
+
+        for (const c of Object.keys(cityData).sort((a, b) => b.length - a.length)) {
+            if (n.includes(c)) {
+                return {
+                    zone: cityData[c],
+                    name: raw
                 };
             }
         }
